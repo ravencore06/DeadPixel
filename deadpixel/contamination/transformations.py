@@ -1,86 +1,51 @@
 
-from io import BytesIO
+from pathlib import Path
 
 from PIL import Image, ImageEnhance
 
-
-def apply_transformation(
-    image: Image.Image,
+def transform_image(
+    source_path: str | Path,
+    output_path: str | Path,
     transformation: str,
-) -> tuple[Image.Image, dict]:
-    """
-    Apply a deterministic transformation to an image.
+) -> None:
+    """Apply a controlled transformation and save the resulting image."""
 
-    Returns:
-        transformed_image, transformation_metadata
-    """
-    image = image.convert("RGB")
-    width, height = image.size
+    source_path = Path(source_path)
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with Image.open(source_path) as original:
+        image = original.convert("RGB")
 
     if transformation == "crop":
-        # Remove 10% from each edge, then restore original dimensions.
+        width, height = image.size
         left = int(width * 0.1)
         top = int(height * 0.1)
         right = int(width * 0.9)
         bottom = int(height * 0.9)
 
-        transformed = image.crop(
-            (left, top, right, bottom)
-        ).resize(
-            (width, height),
-            Image.Resampling.LANCZOS,
-        )
-
-        params = {"crop_fraction_per_edge": 0.1}
-
-    elif transformation == "rotate":
-        transformed = image.rotate(
-            10,
-            resample=Image.Resampling.BICUBIC,
-            expand=False,
-        )
-
-        params = {"angle_degrees": 10}
+        image = image.crop((left, top, right, bottom))
 
     elif transformation == "resize":
-        smaller = image.resize(
-            (max(1, width // 2), max(1, height // 2)),
+        width, height = image.size
+        image = image.resize(
+            (max(1, int(width * 0.75)), max(1, int(height * 0.75))),
             Image.Resampling.LANCZOS,
         )
 
-        transformed = smaller.resize(
-            (width, height),
-            Image.Resampling.LANCZOS,
-        )
-
-        params = {"scale_factor": 0.5}
+    elif transformation == "rotate":
+        image = image.rotate(10, expand=True)
 
     elif transformation == "brightness":
-        transformed = ImageEnhance.Brightness(
-            image
-        ).enhance(1.3)
-
-        params = {"brightness_factor": 1.3}
+        image = ImageEnhance.Brightness(image).enhance(1.4)
 
     elif transformation == "jpeg_compression":
-        buffer = BytesIO()
-
-        image.save(
-            buffer,
-            format="JPEG",
-            quality=35,
-        )
-
-        buffer.seek(0)
-
-        with Image.open(buffer) as compressed:
-            transformed = compressed.convert("RGB")
-
-        params = {"jpeg_quality": 35}
+        image.save(output_path, format="JPEG", quality=70)
+        return
 
     else:
         raise ValueError(
             f"Unsupported transformation: {transformation}"
         )
 
-    return transformed, params
+    image.save(output_path, format="PNG")
