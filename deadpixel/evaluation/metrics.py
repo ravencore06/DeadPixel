@@ -2,15 +2,15 @@ def calculate_metrics(
     predictions: list[dict],
     ground_truth: list[dict],
 ) -> dict:
-    """Calculate binary classification metrics for known image pairs."""
+    """Calculate binary classification metrics for labelled image pairs."""
 
     def pair_key(image_id_1, image_id_2):
         return tuple(sorted((image_id_1, image_id_2)))
 
     actual_pairs = {
         pair_key(
-            record["source_image_id"],
-            record["contaminated_image_id"],
+            record["image_id_1"],
+            record["image_id_2"],
         )
         for record in ground_truth
         if record["is_leakage"]
@@ -25,9 +25,18 @@ def calculate_metrics(
         if record["is_match"]
     }
 
+    all_pairs = {
+        pair_key(
+            record["image_id_1"],
+            record["image_id_2"],
+        )
+        for record in ground_truth
+    }
+
     true_positives = len(actual_pairs & predicted_pairs)
-    false_positives = len(predicted_pairs - actual_pairs)
+    false_positives = len(predicted_pairs & (all_pairs - actual_pairs))
     false_negatives = len(actual_pairs - predicted_pairs)
+    true_negatives = len((all_pairs - actual_pairs) - predicted_pairs)
 
     precision = (
         true_positives / (true_positives + false_positives)
@@ -48,6 +57,7 @@ def calculate_metrics(
         "true_positives": true_positives,
         "false_positives": false_positives,
         "false_negatives": false_negatives,
+        "true_negatives": true_negatives,
         "precision": precision,
         "recall": recall,
         "f1_score": f1_score,
