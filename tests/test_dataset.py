@@ -1,8 +1,10 @@
-
 import json
+import sys
 
+import pytest
 from PIL import Image
 
+from deadpixel.cli import main as cli_main
 from deadpixel.core.dataset import scan_dataset
 
 
@@ -68,3 +70,37 @@ def test_manifest_is_serializable(tmp_path):
 
     assert restored["image_count"] == 1
     assert restored["records"][0]["status"] == "ok"
+
+
+def test_scan_dataset_validation_errors(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        scan_dataset(tmp_path / "missing")
+
+    file_path = tmp_path / "not_a_dir.txt"
+    file_path.write_text("hello", encoding="utf-8")
+    with pytest.raises(NotADirectoryError):
+        scan_dataset(file_path)
+
+    empty_root = tmp_path / "empty_dataset"
+    empty_root.mkdir()
+    with pytest.raises(ValueError, match="No supported dataset splits"):
+        scan_dataset(empty_root)
+
+
+def test_cli_generates_manifest(tmp_path, monkeypatch):
+    root = tmp_path / "sample_dataset"
+    output = tmp_path / "out" / "manifest.json"
+    create_image(root / "train" / "cat" / "cat1.png")
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["deadpixel", str(root), "--output", str(output)],
+    )
+    cli_main()
+
+    assert output.exists()
+    data = json.loads(output.read_text(encoding="utf-8"))
+    assert data["dataset_name"] == "sample_dataset"
+    assert data["image_count"] == 1
+    assert data["valid_count"] == 1

@@ -7,20 +7,20 @@ build-backend = "setuptools.build_meta"
 name = "deadpixel"
 version = "0.1.0"
 description = "A benchmark for evaluating data leakage detection in computer vision datasets"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "numpy",
-    "pandas",
     "Pillow",
-    "opencv-python",
     "torch",
     "torchvision",
     "ImageHash",
-    "scikit-learn",
     "matplotlib",
-    "typer",
-    "tqdm",
-    "PyYAML",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
 ]
 
 [project.scripts]

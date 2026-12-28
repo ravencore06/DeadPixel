@@ -1,0 +1,47 @@
+[
+  {
+    "method": "sha256",
+    "threshold": "exact",
+    "runtime_seconds": 0.153,
+    "detected_matches": 10,
+    "true_positives": 10,
+    "false_positives": 0,
+    "true_negatives": 239960,
+    "false_negatives": 30,
+    "precision": 1.0,
+    "recall": 0.25,
+    "specificity": 1.0,
+    "accuracy": 0.999875,
+    "f1_score": 0.4
+  },
+  {
+    "method": "phash",
+    "threshold": 8,
+    "runtime_seconds": 1.063,
+    "detected_matches": 30,
+    "true_positives": 30,
+    "false_positives": 0,
+    "true_negatives": 239960,
+    "false_negatives": 10,
+    "precision": 1.0,
+    "recall": 0.75,
+    "specificity": 1.0,
+    "accuracy": 0.9999583333333333,
+    "f1_score": 0.8571428571428571
+  },
+  {
+    "method": "resnet18",
+    "threshold": 0.95,
+    "runtime_seconds": 32.109,
+    "detected_matches": 14,
+    "true_positives": 13,
+    "false_positives": 1,
+    "true_negatives": 239959,
+    "false_negatives": 27,
+    "precision": 0.9285714285714286,
+    "recall": 0.325,
+    "specificity": 0.9999958326387731,
+    "accuracy": 0.9998833333333333,
+    "f1_score": 0.48148148148148157
+  }
+]

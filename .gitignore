@@ -5,6 +5,14 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-results/
+results/*
+!results/cifar10_benchmark/
+results/cifar10_benchmark/*
+!results/cifar10_benchmark/benchmark_summary.json
+!results/cifar10_benchmark/threshold_sensitivity.json
 datasets/
 *.log
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
