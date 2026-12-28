@@ -16,6 +16,8 @@ Data leakage between `train` and `test`/`val` splits artificially inflates compu
 
 ---
 
+# Workflow:
+[![Architecture diagram of ravencore06/deadpixel](https://gitdiagram.com/ravencore06/deadpixel/diagram.png)](https://gitdiagram.com/ravencore06/deadpixel?utm_source=readme&utm_medium=picture)
 ## Project Structure
 
 ```text
